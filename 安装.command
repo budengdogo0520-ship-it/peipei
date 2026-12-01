@@ -28,5 +28,6 @@ fi
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python .agents/skills/kaikou/tools/doctor.py
-print '\n安装流程已结束。环境检查缺项请先补齐；之后运行 ./配配.command。'
+chmod +x 安装.command 配配.command
+print '\n安装流程已结束。环境检查缺项请先补齐；之后运行 zsh 配配.command。'
 print 'ffmpeg 和 ffprobe 需可从 PATH 调用。模型在网页中选定并允许下载后才会下载。'
