@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "models": {
+    "qwen-8bit": {
+      "label": "Qwen3-TTS Base 1.7B · 8bit",
+      "backend": "qwen3",
+      "path": ".runtime/models/qwen3-tts-base-8bit",
+      "repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit",
+      "use": "本机 16 GB 内存优先试听；占用较低，效果仍需盲听确认",
+      "generation": {}
+    },
+    "qwen-bf16": {
+      "label": "Qwen3-TTS Base 1.7B · bf16",
+      "backend": "qwen3",
+      "path": ".runtime/models/qwen3-tts-base-bf16",
+      "repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16",
+      "use": "更高精度的对比方案，占用较高；不能预先保证更自然",
+      "generation": {}
+    }
+  },
+  "asr": {
+    "path": ".runtime/models/whisper-large-v3-turbo-q4",
+    "repo": "mlx-community/whisper-large-v3-turbo-q4"
+  },
+  "examples_only": {
+    "VoxCPM1.5": "docs/03 有调用示例，未接入 voice.py、音色包和统一验证，不列为可运行选项",
+    "LongCat-AudioDiT-1B": "docs/03 有调用示例，未接入 voice.py、音色包和统一验证，不列为可运行选项"
+  }
+}
