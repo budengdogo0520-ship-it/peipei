@@ -1,0 +1,46 @@
+# Local runtime, models, personal references and generated deliveries
+.kaikou/
+.runtime/
+.venv*/
+venv/
+voices/
+outputs/
+deliveries/
+recordings/
+ref/
+round/
+cache/
+*.wav
+*.mp3
+*.m4a
+*.aiff
+*.flac
+*.mp4
+*.mov
+*.npy
+*.npz
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.gguf
+
+# Credentials and machine configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+
+# Python and macOS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.bak
+*.egg-info/
+dist/
+build/
