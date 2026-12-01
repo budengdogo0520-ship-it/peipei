@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8fa"><title>配配 · 声音工作台</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1b1c1e;--muted:#6b6d72;--line:#e3e3df;--rec:#d92d20;--ok:#12805c;--accent:#1b1c1e;--on-accent:#fff;--soft:#f0f0ec;--ok-bg:#e7f5ef}
+@media(prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e1f22;--ink:#f0f0ee;--muted:#a0a2a7;--line:#303236;--rec:#f97066;--ok:#4cc38a;--accent:#f0f0ee;--on-accent:#141517;--soft:#26272b;--ok-bg:#16302a}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:650}h2{font-size:17px;margin:0 0 8px;font-weight:650}h3{font-size:16px;margin:0 0 6px}p{margin:0}.sub{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button,.button{display:inline-block;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;text-decoration:none}
+button:hover:not(:disabled),.button:hover{border-color:var(--muted)}button:disabled{opacity:.45;cursor:default}button:focus-visible,.button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.primary,.button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+input,textarea,select{width:100%;font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}textarea{resize:vertical;min-height:110px;line-height:1.7}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+label{display:grid;gap:6px}.check{display:flex;align-items:flex-start;gap:8px}.check input{width:auto;margin-top:6px}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}.row:first-child{padding-top:0;border:0}audio{width:100%;height:40px}.status{white-space:pre-wrap;overflow-wrap:anywhere}.err{color:var(--rec)}.ok{color:var(--ok)}
+details{font-size:14px}pre{font:13px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--soft);border-radius:9px;max-height:240px;overflow:auto}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}nav a[aria-current=page]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+[hidden]{display:none!important}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/ui.css"></head>
+<body><div class="app-shell">
+<aside class="app-sidebar">
+<a class="brand" href="#daily"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 8v8M10 5v14M14 9v6M18 6v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>配配</span></a>
+<div><p class="nav-label">声音工作台</p><nav aria-label="功能入口"><a class="button" href="#daily"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h3M17 11l4 3-4 3"/></svg><span>日常配音</span></a><a class="button" href="#voices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M7 2h10M7 13v2M11 10v7M15 12v3M18 11v5"/></svg><span>我的音色</span></a><a class="button" href="#setup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="9"/></svg><span>首次建音色</span></a><a class="button" href="#demos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0116 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg><span>语气示范</span></a></nav></div>
+<div class="sidebar-foot"><strong>你的声音，留在本机</strong><span>音色可反复调用</span><span id="librarySummary">正在读取音色库</span></div>
+</aside>
+<main class="app-main">
+<header class="workspace-top"><p>配配 / 声音工作台</p><span class="status-pill">本地运行</span></header>
+<div class="page-heading"><div><p class="eyebrow" id="viewEyebrow">音色建立</p><h1 id="viewTitle">首次建音色</h1><p class="sub" id="viewDescription">从一段真实录音开始，留下可以反复调用的声音。</p></div><span class="tiny-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+<section id="task" class="task-card" role="status" aria-live="polite" hidden><div class="task-summary"><span class="task-symbol" id="taskSymbol" aria-hidden="true">✓</span><p id="taskMessage" class="status"></p></div><p id="taskError" class="err status" hidden></p><details id="taskDetails" hidden><summary>环境检查结果</summary><pre id="taskReport"></pre></details><div class="task-meter" aria-hidden="true"></div></section>
+<p id="error" class="err status" role="alert" hidden></p>
+<div class="page-content" id="pageContent">
+<div data-view="setup" class="page-group">
+<div class="setup-grid">
+<section class="card setup-form">
+<div class="section-head"><div><h2>选择模型与音色名称</h2><p class="sub">首次或新增风格时设置一次。</p></div><span class="status-pill">首次设置</span></div>
+<label for="model">选择模型</label><select id="model"><option value="">请选择模型，不会自动选中</option></select>
+<div id="modelNotes" class="model-notes"></div>
+<label class="check option-line"><input type="checkbox" id="allowDownload"><span>所选模型不完整时，允许下载该模型及文字核对模型</span></label>
+<label for="intendedName">打算保存的音色名</label><input id="intendedName" placeholder="例如：我的日常聊天版" maxlength="80">
+<div class="actions"><button id="init" class="primary">确认模型并开始建音色</button><button id="doctor">检查环境</button></div>
+<p id="modelHelp" class="form-hint">请先查看模型说明，再作选择。更高精度不保证声音更自然。</p>
+</section>
+<aside class="card setup-guide"><div><h2>建立音色，只走一遍</h2><p class="sub">以后输入新文案，直接调用。</p></div>
+<ol class="step-list" id="setupSteps"><li data-state="active"><span class="step-number">1</span><div><strong>选模型，起个名字</strong><small>根据本机性能与需求选择</small></div></li><li><span class="step-number">2</span><div><strong>听示范，录下你的声音</strong><small>多种语气，每种录三遍</small></div></li><li><span class="step-number">3</span><div><strong>匿名试听，选满意的一版</strong><small>先听再选，评分可以跳过</small></div></li><li><span class="step-number">4</span><div><strong>新稿验证，保存音色</strong><small>以后按名称反复调用</small></div></li></ol>
+<p class="guide-note">已有音色？到<a href="#daily" class="quiet-link">日常配音</a>输入新文案即可。</p></aside>
+</div>
+<section data-view="setup" id="sessionCard" class="card session-card" hidden>
+<div class="section-head"><div><p class="eyebrow">当前步骤</p><p id="sessionStep"></p></div><span class="status-pill" id="sessionBadge">进行中</span></div><p id="recordingProgress" class="sub"></p>
+<div class="actions"><a class="button" href="#demos">先听语气示范</a><button id="record">准备录音页</button><a id="recordLink" class="button primary" href="#" hidden>打开录音页</a></div>
+<div id="prepareBox" class="row"><label for="auditionText">未录过的试听稿</label><textarea id="auditionText" placeholder="写一小段没有在参考录音中念过的新稿，所有候选会念同一段话。"></textarea><div class="actions"><button id="prepare" class="primary">检查录音并生成匿名候选</button></div><p class="sub">保留多种语气、每种三遍和真人对照；生成时默认每句四遍，可能需要几分钟。</p></div>
+<div class="actions"><button id="audition" hidden>准备盲听页</button><a id="auditionLink" class="button primary" href="#" hidden>打开盲听页</a><span id="blindHint" class="sub" hidden>无需打分，听完直接“就选这个”，选定后再揭晓。</span></div>
+<div id="validateBox" class="row" hidden><label for="validationText">另一段验证新稿</label><textarea id="validationText" placeholder="与参考和盲听稿不同的一段新文案，用来确认音色是否满意。"></textarea><div class="actions"><button id="validate">用新文案验证所选音色</button></div></div>
+<div id="saveBox" class="row" hidden><h3>试听验证音频</h3><audio id="validationAudio" controls preload="none"></audio><label for="saveName">音色名称</label><input id="saveName" placeholder="例如：我的讲故事版" maxlength="80"><label class="check"><input type="checkbox" id="accepted"><span>我已试听这段验证音频，对念字、音色和自然度满意</span></label><div class="actions"><button id="save" class="primary">保存音色及配置</button></div></div>
+<p id="savedPath" class="sub"></p>
+</section>
+</div>
+<section data-view="demos" class="page-group" hidden>
+<div class="section-head"><div><h2>找到合适的表达状态</h2><p class="sub">先听对应语气，再录自己的三遍参考。</p></div><button id="demos">准备或刷新示范音频</button></div>
+<div id="demoList" class="demo-grid"></div>
+<div class="actions"><a class="button" href="#setup">回到建音色</a><p class="sub">系统语音主要示范节奏、停顿与大致语调，保持你自己的声音。</p></div>
+</section>
+<section data-view="voices" class="card library-card" hidden>
+<div class="section-head"><div><h2>可以反复调用的声音</h2><p class="sub">保存参考与配置，按名称选择你需要的风格。</p></div><span class="count-badge" id="voiceCount">0</span></div>
+<p id="voicesPath" class="sub"></p><div id="voiceList" class="voice-list"></div>
+</section>
+<div data-view="daily" class="page-group" hidden>
+<ol class="flow-strip" aria-label="配音流程"><li data-stage="input" data-state="active"><span class="flow-dot">1</span><span>输入文案</span></li><li data-stage="process"><span class="flow-dot">2</span><span>本地生成</span></li><li data-stage="result"><span class="flow-dot">3</span><span>试听与导出</span></li></ol>
+<div class="daily-grid">
+<section class="card editor-card">
+<div class="section-head"><div><h2>写下这次想说的话</h2><p class="sub">沿用已保存的音色与参数。</p></div><a class="quiet-link" href="#voices">管理音色</a></div>
+<p id="dailyEmpty" class="inline-notice" hidden>还没有正式保存的音色。先到“首次建音色”完成盲听、新稿验证和命名保存。</p>
+<label for="dailyVoice">选择已保存音色</label><select id="dailyVoice"><option value="">请选择音色</option></select>
+<label for="dailyText">新文案</label><textarea id="dailyText" placeholder="输入要配音的新文案，一句一行。"></textarea>
+<div class="editor-meta"><span>一句一行，保留自然停顿</span><span id="characterCount">0 个字符</span></div>
+<div class="editor-footer"><span>无需重新录制或建立音色</span><button id="daily" class="primary">生成配音</button></div>
+</section>
+<section class="card result-panel" aria-label="配音结果">
+<div class="section-head"><div><h2>配音结果</h2><p class="sub">最近生成的音频</p></div><span class="count-badge" id="resultCount">0</span></div>
+<div id="resultEmpty" class="result-empty"><div class="empty-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-3a8 8 0 0116 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg></div><strong>下一段声音，从这里开始</strong><p class="sub">选择音色并输入文案后，这里会显示真实生成的音频。</p><span class="sub">试听 · 下载 WAV · 查看报告</span></div>
+<div id="deliveries"></div>
+</section>
+</div>
+</div>
+</div>
+</main></div>
+<script>
+const $=s=>document.querySelector(s);let S=null,busy=false,lastJob=null;
+const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+function showView(){const v=['setup','demos','voices','daily'].includes(location.hash.slice(1))?location.hash.slice(1):'setup';document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v||e.id==='sessionCard'&&!S?.session);document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+v?'page':'false'));document.title='配配 · '+({setup:'首次建音色',demos:'语气示范',voices:'我的音色',daily:'日常配音'}[v]);}
+window.addEventListener('hashchange',showView);
+function setOptions(select,rows,placeholder){const value=select.value;select.replaceChildren(new Option(placeholder,''));rows.forEach(r=>select.add(new Option(r.label,r.value)));if(rows.some(r=>r.value===value))select.value=value;}
+function media(audio,url){if(audio.dataset.url!==url){audio.dataset.url=url;audio.src=url;}}
+async function refresh(){try{const r=await fetch('/api/state');if(!r.ok)throw new Error('读取进度失败');const next=await r.json();const old=S;S=next;render(old);}catch(e){showError(e.message);}}
+function showError(text){$('#error').textContent=text;$('#error').hidden=!text;}
+async function act(action,data={}){showError('');try{const r=await fetch('/api/action/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Kaikou':'1'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||'操作未完成');await refresh();}catch(e){showError(e.message);}}
+function render(old){
+if(!old||JSON.stringify(old.models)!==JSON.stringify(S.models))setOptions($('#model'),S.models.map(m=>({value:m.id,label:m.label+' · '+(m.ready?'本地就绪':'未完整下载')})),'请选择模型，不会自动选中');
+if(!old||JSON.stringify(old.models)!==JSON.stringify(S.models))$('#modelNotes').replaceChildren(...S.models.map(m=>el('p','',m.label+'：'+m.use+'；'+(m.ready?'本地权重完整':'需要补充下载'))));
+const was=busy;busy=S.job?.status==='running';$('#task').hidden=!S.job;if(S.job){$('#taskMessage').textContent=S.job.message;$('#taskError').hidden=!S.job.error;$('#taskError').textContent=S.job.error||'';$('#taskDetails').hidden=!S.job.report;$('#taskReport').textContent=S.job.report||'';}
+document.querySelectorAll('button').forEach(b=>b.disabled=busy);$('#init').disabled=busy||!$('#model').value;
+if(!old||JSON.stringify(old.demos)!==JSON.stringify(S.demos)){$('#demoList').replaceChildren(...S.demos.map(d=>{const c=el('div','row');c.append(el('h3','',d.label),el('p','sub',d.hint));if(d.audio){const a=el('audio');a.controls=true;a.preload='none';a.src=d.audio;c.append(a);}else c.append(el('p','sub','点击上方按钮准备示范'));return c;}));}
+if(!old||JSON.stringify(old.voices)!==JSON.stringify(S.voices)){
+setOptions($('#dailyVoice'),S.voices.map(v=>({value:v.name,label:v.name+(v.test_fixture?'（测试音色）':'')})),'请选择音色');$('#voiceList').replaceChildren();
+if(!S.voices.length){const p=el('p','sub','还没有保存的音色。先完成盲听与新稿验证，再命名保存。');const a=el('a','button','去建立音色');a.href='#setup';$('#voiceList').append(p,a);}
+S.voices.forEach(v=>{const row=el('div','row');row.append(el('h3','',v.name),el('p','sub',v.test_fixture?'测试音色，未由你验收':v.validated?'已完成验证与保存':'已有音色包，建议先试听确认'),el('p','sub',v.path));
+if(v.has_reference){const a=el('audio');a.controls=true;a.preload='none';a.src='/voice-reference?name='+encodeURIComponent(v.name);row.append(a);}
+const actions=el('div','actions');const use=el('button','primary','用于配音');use.onclick=()=>{$('#dailyVoice').value=v.name;$('#daily').disabled=busy;location.hash='daily';};actions.append(use);
+const label=el('label','','新名称');const input=el('input');input.value=v.name;input.maxLength=80;label.append(input);const rename=el('button','','重命名');rename.onclick=()=>act('rename',{voice:v.name,name:input.value.trim()});actions.append(rename);row.append(label,actions);$('#voiceList').append(row);});
+}
+$('#voicesPath').textContent='音色包保存位置：'+S.voices_dir;$('#dailyEmpty').hidden=!!S.voices.length;$('#daily').disabled=busy||!$('#dailyVoice').value;
+if(!old||JSON.stringify(old.deliveries)!==JSON.stringify(S.deliveries)){$('#deliveries').replaceChildren(...S.deliveries.map(d=>{const row=el('div','row');row.append(el('h3','',d.voice+' · '+Number(d.seconds).toFixed(1)+' 秒'));const a=el('audio');a.controls=true;a.preload='none';a.src=d.audio;row.append(a);const actions=el('div','actions');const down=el('a','button','下载配音成品');down.href=d.audio;down.download='配音成品.wav';const report=el('a','button','查看处理报告');report.href=d.report;report.target='_blank';actions.append(down,report);row.append(actions,el('p','sub','本次成品：'+d.path));return row;}));}
+const s=S.session;$('#sessionCard').hidden=!s||location.hash&&location.hash!=='#setup';if(s){const labels={recording:'录音与参考准备',candidates:'候选生成',blind_listening:s.chosen?'已选择，接下来用新稿验证':'匿名盲听选择',validation:'试听新稿并命名保存',saved:'音色已保存，可直接日常配音'};$('#sessionStep').textContent=labels[s.step]||s.step;$('#recordingProgress').textContent='已保存 '+s.recorded+' 条录音；清单必录 '+s.required+' 条。';if(!$('#saveName').value)$('#saveName').value=s.name||'';
+$('#recordLink').hidden=!s.recorder_url;if(s.recorder_url)$('#recordLink').href=s.recorder_url;$('#record').hidden=!!s.recorder_url;$('#record').disabled=busy;
+$('#prepareBox').hidden=!['recording','candidates'].includes(s.step);$('#audition').hidden=s.candidate_count<2||!!s.audition_url;$('#auditionLink').hidden=!s.audition_url;if(s.audition_url)$('#auditionLink').href=s.audition_url;$('#blindHint').hidden=!s.candidate_count;$('#validateBox').hidden=!s.chosen||s.step==='saved';$('#saveBox').hidden=!s.validation_audio||s.step==='saved';if(s.validation_audio){media($('#validationAudio'),s.validation_audio);if(old?.session?.validation_audio!==s.validation_audio)$('#accepted').checked=false;}$('#savedPath').textContent=s.saved_voice?'音色包已保存：'+s.saved_voice:'';}
+if(S.job?.id!==lastJob){lastJob=S.job?.id;}if(was&&!busy&&S.job?.status==='done'&&S.job.action==='save'){$('#accepted').checked=false;}
+showView();}
+$('#model').onchange=()=>{$('#init').disabled=busy||!$('#model').value;};
+$('#dailyVoice').onchange=()=>{$('#daily').disabled=busy||!$('#dailyVoice').value;};
+$('#doctor').onclick=()=>act('doctor');$('#init').onclick=()=>act('init',{model:$('#model').value,name:$('#intendedName').value.trim(),allow_download:$('#allowDownload').checked});
+$('#demos').onclick=()=>act('demos');$('#record').onclick=()=>act('record');$('#audition').onclick=()=>act('audition');
+$('#prepare').onclick=()=>act('prepare',{text:$('#auditionText').value});$('#validate').onclick=()=>act('validate',{text:$('#validationText').value});
+$('#save').onclick=()=>act('save',{name:$('#saveName').value.trim(),accepted:$('#accepted').checked});
+$('#daily').onclick=()=>act('daily',{voice:$('#dailyVoice').value,text:$('#dailyText').value});
+refresh();setInterval(refresh,1800);window.addEventListener('focus',refresh);
+</script>
+<script src="/ui.js"></script>
+</body></html>
